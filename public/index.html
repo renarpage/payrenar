@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <title>Bayar ke Renar - Payment Gateway</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Form Pembayaran -->
+      <div class="card" id="paymentForm">
+        <div class="card-header">
+          <h1>Bayar ke Renar</h1>
+          <p>Isi detail dibawah ini untuk melanjutkan pembayaran</p>
+        </div>
+        <div class="card-body">
+          <div id="alertContainer"></div>
+
+          <form id="formPayment" autocomplete="off">
+            <div class="form-group">
+              <label for="amount">Jumlah Pembayaran</label>
+              <div class="input-wrapper">
+                <span class="currency-symbol">Rp</span>
+                <input
+                  type="text"
+                  id="amount"
+                  class="price-input"
+                  placeholder="0"
+                  required
+                />
+              </div>
+
+              <!-- Price Breakdown -->
+              <div
+                class="price-breakdown"
+                id="priceBreakdown"
+                style="display: none"
+              >
+                <div class="breakdown-row">
+                  <span>Subtotal</span>
+                  <span id="displaySubtotal">Rp 0</span>
+                </div>
+                <div class="breakdown-row">
+                  <span id="adminFeeLabel">Biaya Admin (5%)</span>
+                  <span id="displayAdminFee">Rp 0</span>
+                </div>
+                <div class="breakdown-total">
+                  <span>Total Pembayaran</span>
+                  <span id="displayTotal">Rp 0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="paymentMethod">Metode Pembayaran</label>
+              <select id="paymentMethod">
+                <option value="default">
+                  Pilih di halaman pembayaran 5%
+                </option>
+                <optgroup label="Virtual Account - Bank Transfer">
+                  <!-- <option value="bca">BCA Virtual Account (Rp 4.000)</option> -->
+                  <option value="bni">BNI Virtual Account (Rp 4.000)</option>
+                  <option value="bri">BRI Virtual Account (Rp 4.000)</option>
+                  <option value="permata">
+                    Permata Virtual Account (Rp 4.000)
+                  </option>
+                  <option value="cimb">
+                    CIMB Niaga Virtual Account (Rp 4.000)
+                  </option>
+                  <!-- <option value="mandiri">
+                    Mandiri Virtual Account (Rp 4.000)
+                  </option> -->
+                  <option value="other_va">Other Bank VA (Rp 4.000)</option>
+                </optgroup>
+                <optgroup label="E-Wallets">
+                  <option value="gopay">GoPay (2%)</option>
+                  <!-- <option value="shopeepay">ShopeePay (2%)</option> -->
+                  <option value="qris">QRIS (0.7%)</option>
+                </optgroup>
+                <!-- <optgroup label="Credit Card">
+                  <option value="credit_card">
+                    Credit Card (2.9% + Rp 2.000)
+                  </option>
+                </optgroup> -->
+                <!-- <optgroup label="Over The Counter">
+                  <option value="indomaret">Indomaret (Rp 5.000)</option>
+                  <option value="alfamart">Alfamart (Rp 5.000)</option>
+                </optgroup> -->
+                <!-- <optgroup label="Cardless Credit / PayLater">
+                  <option value="akulaku">Akulaku PayLater (1.7%)</option>
+                  <option value="kredivo">Kredivo (2%)</option>
+                </optgroup> -->
+                <!-- <optgroup label="Direct Debit / Internet Banking">
+                  <option value="bca_klikpay">BCA KlikPay (Rp 4.000)</option>
+                  <option value="cimb_clicks">CIMB Clicks (Rp 4.000)</option>
+                  <option value="danamon_online">
+                    Danamon Online Banking (Rp 4.000)
+                  </option>
+                  <option value="bri_epay">BRI e-Pay (0.7%)</option>
+                </optgroup> -->
+              </select>
+              <small
+                style="
+                  color: #666;
+                  font-size: 12px;
+                  display: block;
+                  margin-top: 5px;
+                "
+              >
+                <strong>*</strong> Jika tidak dipilih, Anda dapat memilih metode
+                pembayaran di halaman akhir dan dikenakan biaya admin 5% secara
+                default
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="name">Nama Lengkap</label>
+              <input
+                type="text"
+                id="name"
+                placeholder="Masukkan nama lengkap"
+                required
+                class="formInput"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email</label>
+              <input
+                type="email"
+                id="email"
+                placeholder="email@example.com"
+                required
+                class="formInput"
+              />
+              <small
+                style="
+                  color: #666;
+                  font-size: 12px;
+                  display: block;
+                  margin-top: 5px;
+                "
+              >
+                <strong>* </strong>Pastikan email diisi dengan benar karena
+                invoice akan di kirim melalui email
+              </small>
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Nomor Telepon</label>
+              <input
+                type="tel"
+                id="phone"
+                placeholder="08xxxxxxxxxx"
+                required
+                class="formInput"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="perihal">Perihal</label>
+              <textarea
+                id="perihal"
+                placeholder="Masukkan perihal pembayaran"
+                required
+                class="formInput"
+              ></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" id="btnPay">
+              Bayar Sekarang
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Loading -->
+      <div class="card hidden" id="loadingCard">
+        <div class="card-body loading" style="display: block">
+          <div class="spinner"></div>
+          <p id="loadingText">Memproses pembayaran...</p>
+        </div>
+      </div>
+
+      <!-- Success Card -->
+      <div class="card hidden" id="successCard">
+        <div class="card-body success-card">
+          <div class="success-icon">
+            <svg viewBox="0 0 52 52">
+              <polyline points="14 27 22 35 38 19" />
+            </svg>
+          </div>
+          <h2>Pembayaran Berhasil!</h2>
+          <p>Terima kasih telah melakukan pembayaran</p>
+
+          <div class="invoice-preview" id="invoicePreview">
+            <div class="invoice-section">
+              <div class="invoice-section-title">Order Details</div>
+              <div class="invoice-row">
+                <span>Order ID</span>
+                <span id="orderId">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>Tanggal</span>
+                <span id="invoiceDate">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>Waktu</span>
+                <span id="invoiceTime">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>Metode Pembayaran</span>
+                <span id="invoicePaymentMethod">-</span>
+              </div>
+            </div>
+
+            <div class="invoice-section">
+              <div class="invoice-section-title">Customer Details</div>
+              <div class="invoice-row">
+                <span>Nama</span>
+                <span id="invoiceName">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>Email</span>
+                <span id="invoiceEmail">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>No. Telepon</span>
+                <span id="invoicePhone">-</span>
+              </div>
+              <div class="invoice-row">
+                <span>Perihal</span>
+                <span id="invoicePerihal">-</span>
+              </div>
+            </div>
+
+            <div class="invoice-section">
+              <div class="invoice-section-title">Rincian Pembayaran</div>
+              <div class="invoice-row">
+                <span>Subtotal</span>
+                <span id="invoiceSubtotal">Rp 0</span>
+              </div>
+              <div class="invoice-row">
+                <span id="invoiceAdminFeeLabel">Biaya Admin (5%)</span>
+                <span id="invoiceAdminFee">Rp 0</span>
+              </div>
+            </div>
+
+            <div class="invoice-total">
+              <span>Total Pembayaran</span>
+              <span id="invoiceAmount">Rp 0</span>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button class="btn btn-secondary" onclick="downloadPDF()">
+              Download Invoice
+            </button>
+          </div>
+
+          <button
+            class="btn btn-primary"
+            onclick="resetForm()"
+            style="margin-top: 10px"
+          >
+            Pembayaran Baru
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Snap.js will be loaded dynamically -->
+    <script>
+      let paymentData = {};
+      let clientKey = "";
+      let isProduction = false;
+      let paymentFees = {};
+
+      // Payment method name mapping
+      const PAYMENT_METHOD_NAMES = {
+        bca: "BCA Virtual Account",
+        bni: "BNI Virtual Account",
+        bri: "BRI Virtual Account",
+        permata: "Permata Virtual Account",
+        cimb: "CIMB Niaga Virtual Account",
+        mandiri: "Mandiri Virtual Account",
+        other_va: "Other Bank Virtual Account",
+        gopay: "GoPay",
+        shopeepay: "ShopeePay",
+        qris: "QRIS",
+        credit_card: "Credit Card",
+        indomaret: "Indomaret",
+        alfamart: "Alfamart",
+        akulaku: "Akulaku PayLater",
+        kredivo: "Kredivo",
+        bca_klikpay: "BCA KlikPay",
+        cimb_clicks: "CIMB Clicks",
+        danamon_online: "Danamon Online Banking",
+        bri_epay: "BRI e-Pay",
+        default: "Metode Lainnya",
+      };
+
+      // Get fee description text
+      function getFeeDescription(paymentMethod) {
+        const fee = paymentFees[paymentMethod] || paymentFees["default"];
+        if (!fee) return "5%";
+
+        if (fee.percent > 0 && fee.fixed > 0) {
+          return `${fee.percent}% + ${formatRupiah(fee.fixed)}`;
+        } else if (fee.percent > 0) {
+          return `${fee.percent}%`;
+        } else if (fee.fixed > 0) {
+          return formatRupiah(fee.fixed);
+        }
+        return "0";
+      }
+
+      // Calculate admin fee
+      function calculateAdminFee(amount, paymentMethod = "default") {
+        const fee = paymentFees[paymentMethod] || paymentFees["default"];
+        if (!fee) return Math.round(amount * 0.03);
+
+        const percentFee = Math.round(amount * (fee.percent / 100));
+        const totalFee = percentFee + fee.fixed;
+        return totalFee;
+      }
+
+      // Calculate total with admin fee
+      function calculateTotal(amount, paymentMethod = "default") {
+        return amount + calculateAdminFee(amount, paymentMethod);
+      }
+
+      // Update price breakdown display
+      function updatePriceBreakdown() {
+        const subtotal = getCleanAmount();
+        const paymentMethod = document.getElementById("paymentMethod").value;
+        const breakdown = document.getElementById("priceBreakdown");
+
+        if (subtotal > 0) {
+          const adminFee = calculateAdminFee(subtotal, paymentMethod);
+          const total = calculateTotal(subtotal, paymentMethod);
+          const feeDesc = getFeeDescription(paymentMethod);
+
+          document.getElementById("displaySubtotal").textContent =
+            formatRupiah(subtotal);
+          document.getElementById(
+            "adminFeeLabel"
+          ).textContent = `Biaya Admin (${feeDesc})`;
+          document.getElementById("displayAdminFee").textContent =
+            formatRupiah(adminFee);
+          document.getElementById("displayTotal").textContent =
+            formatRupiah(total);
+
+          breakdown.style.display = "block";
+        } else {
+          breakdown.style.display = "none";
+        }
+      }
+
+      // Load payment fees from server
+      async function loadPaymentFees() {
+        try {
+          const response = await fetch("/api/payment-fees");
+          const result = await response.json();
+          if (result.success) {
+            paymentFees = result.fees;
+            console.log("✅ Payment fees loaded");
+          }
+        } catch (error) {
+          console.error("Error loading payment fees:", error);
+        }
+      }
+
+      // Load configuration from server
+      async function loadConfig() {
+        try {
+          const response = await fetch("/api/config");
+          const config = await response.json();
+          clientKey = config.clientKey;
+          isProduction = config.isProduction;
+
+          console.log(
+            "✅ Config loaded, Client Key:",
+            clientKey.substring(0, 20) + "..."
+          );
+          console.log("✅ Mode:", isProduction ? "PRODUCTION" : "SANDBOX");
+
+          // Load Snap.js script dynamically based on mode
+          const snapUrl = isProduction
+            ? "https://app.midtrans.com/snap/snap.js"
+            : "https://app.sandbox.midtrans.com/snap/snap.js";
+
+          const snapScript = document.createElement("script");
+          snapScript.src = snapUrl;
+          snapScript.setAttribute("data-client-key", clientKey);
+          document.head.appendChild(snapScript);
+
+          console.log("✅ Loading Snap.js from:", snapUrl);
+
+          // Wait for snap to load
+          let retries = 0;
+          const checkSnap = setInterval(() => {
+            if (typeof window.snap !== "undefined") {
+              clearInterval(checkSnap);
+              console.log("✅ Midtrans Snap ready");
+            } else if (retries++ > 10) {
+              clearInterval(checkSnap);
+              console.error("❌ Midtrans Snap failed to load");
+            }
+          }, 500);
+        } catch (error) {
+          console.error("Error loading config:", error);
+          showAlert("Gagal memuat konfigurasi", "error");
+        }
+      }
+
+      // Initialize on page load
+      loadConfig();
+      loadPaymentFees();
+
+      // Check URL parameters for payment success redirect
+      window.addEventListener("DOMContentLoaded", function () {
+        const urlParams = new URLSearchParams(window.location.search);
+        const orderId = urlParams.get("order_id");
+        const statusCode = urlParams.get("status_code");
+        const transactionStatus = urlParams.get("transaction_status");
+
+        // If redirected from Midtrans with success status
+        if (
+          orderId &&
+          (statusCode === "200" ||
+            transactionStatus === "capture" ||
+            transactionStatus === "settlement")
+        ) {
+          // Try to get payment data from sessionStorage
+          const savedData = sessionStorage.getItem("paymentData_" + orderId);
+
+          if (savedData) {
+            paymentData = JSON.parse(savedData);
+            showSuccessPage();
+
+            // Clean up sessionStorage
+            sessionStorage.removeItem("paymentData_" + orderId);
+
+            // Clean URL without reload
+            window.history.replaceState(
+              {},
+              document.title,
+              window.location.pathname
+            );
+          } else {
+            // If no saved data, show alert and allow new payment
+            showAlert(
+              "Pembayaran berhasil! Silakan lakukan pembayaran baru.",
+              "info"
+            );
+            // Clean URL
+            window.history.replaceState(
+              {},
+              document.title,
+              window.location.pathname
+            );
+          }
+        }
+      });
+
+      // Show alert
+      function showAlert(message, type = "info") {
+        const container = document.getElementById("alertContainer");
+        container.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+        setTimeout(() => {
+          container.innerHTML = "";
+        }, 5000);
+      }
+
+      // Format currency
+      function formatRupiah(amount) {
+        return new Intl.NumberFormat("id-ID", {
+          style: "currency",
+          currency: "IDR",
+          minimumFractionDigits: 0,
+        }).format(amount);
+      }
+
+      // Send invoice email to admin
+      async function sendInvoiceToAdmin(paymentData) {
+        try {
+          console.log("📧 Mengirim invoice ke admin dan customer...");
+
+          const response = await fetch("/api/send-invoice", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ paymentData }),
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            console.log("✅ Invoice berhasil dikirim ke admin dan customer!");
+            if (result.adminSent) console.log("  ✓ Email admin terkirim");
+            if (result.customerSent) console.log("  ✓ Email customer terkirim");
+          } else {
+            console.error("❌ Gagal mengirim invoice:", result.message);
+            if (!result.adminSent) console.error("  ✗ Email admin gagal");
+            if (!result.customerSent) console.error("  ✗ Email customer gagal");
+          }
+        } catch (error) {
+          console.error("❌ Error mengirim invoice:", error);
+        }
+      }
+
+      // Handle form submission
+      document
+        .getElementById("formPayment")
+        .addEventListener("submit", async function (e) {
+          e.preventDefault();
+
+          const subtotal = getCleanAmount();
+          const name = document.getElementById("name").value;
+          const email = document.getElementById("email").value;
+          const phone = document.getElementById("phone").value;
+          const perihal = document.getElementById("perihal").value;
+          const paymentMethod = document.getElementById("paymentMethod").value;
+
+          if (subtotal < 1) {
+            showAlert("Minimal pembayaran Rp 1.000", "error");
+            return;
+          }
+
+          const adminFee = calculateAdminFee(subtotal, paymentMethod);
+          const totalAmount = calculateTotal(subtotal, paymentMethod);
+          const orderId = "ORDER" + Date.now();
+          const now = new Date();
+          const feeDesc = getFeeDescription(paymentMethod);
+          const paymentMethodName =
+            PAYMENT_METHOD_NAMES[paymentMethod] || "Metode Lainnya";
+
+          paymentData = {
+            orderId: orderId,
+            subtotal: subtotal,
+            adminFee: adminFee,
+            totalAmount: totalAmount,
+            amount: totalAmount,
+            name: name,
+            email: email,
+            phone: phone,
+            perihal: perihal,
+            paymentMethod: paymentMethodName,
+            paymentMethodCode: paymentMethod,
+            feeDescription: feeDesc,
+            date: now.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            }),
+            time: now.toLocaleTimeString("id-ID", {
+              hour: "2-digit",
+              minute: "2-digit",
+            }),
+          };
+
+          console.log("💾 Payment Data prepared:", paymentData);
+
+          // Save payment data to sessionStorage for after redirect
+          sessionStorage.setItem(
+            "paymentData_" + orderId,
+            JSON.stringify(paymentData)
+          );
+          console.log("✅ Payment data saved to sessionStorage");
+
+          // Disable button
+          const btnPay = document.getElementById("btnPay");
+          btnPay.disabled = true;
+          btnPay.textContent = "Memproses...";
+
+          try {
+            // Create transaction on server with TOTAL amount
+            console.log("🔄 Creating transaction with orderId:", orderId);
+            const response = await fetch("/api/create-transaction", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                orderId: orderId,
+                amount: totalAmount,
+                customerDetails: {
+                  name: name,
+                  email: email,
+                  phone: phone,
+                },
+                paymentMethod: paymentMethod,
+                callbacks: {
+                  finish: window.location.origin + "/?order_id=" + orderId,
+                },
+              }),
+            });
+
+            const result = await response.json();
+
+            if (result.success && result.token) {
+              // IMPORTANT: Check if snap is available
+              if (typeof window.snap === "undefined") {
+                throw new Error(
+                  "Midtrans Snap tidak tersedia. Silakan refresh halaman."
+                );
+              }
+
+              console.log("🎫 Snap token received, opening payment popup...");
+
+              // Open Midtrans Snap payment page
+              window.snap.pay(result.token, {
+                onSuccess: function (result) {
+                  console.log("✅ Payment success:", result);
+                  console.log("📧 Attempting to send invoice...");
+
+                  // Show success page first
+                  showSuccessPage();
+
+                  // Send invoice to admin - with detailed logging
+                  console.log(
+                    "📨 Calling sendInvoiceToAdmin with data:",
+                    paymentData
+                  );
+                  sendInvoiceToAdmin(paymentData)
+                    .then(() => {
+                      console.log("✅ Invoice sending completed");
+                    })
+                    .catch((err) => {
+                      console.error("❌ Invoice sending error:", err);
+                    });
+
+                  return false;
+                },
+                onPending: function (result) {
+                  console.log("⏳ Payment pending:", result);
+                  showAlert("Pembayaran menunggu konfirmasi", "info");
+                  btnPay.disabled = false;
+                  btnPay.textContent = "Bayar Sekarang";
+                  return false;
+                },
+                onError: function (result) {
+                  console.log("❌ Payment error:", result);
+                  showAlert("Pembayaran gagal. Silakan coba lagi.", "error");
+                  btnPay.disabled = false;
+                  btnPay.textContent = "Bayar Sekarang";
+                  return false;
+                },
+                onClose: function () {
+                  console.log("🚪 Payment popup closed");
+                  showAlert("Pembayaran dibatalkan", "info");
+                  btnPay.disabled = false;
+                  btnPay.textContent = "Bayar Sekarang";
+                },
+              });
+            } else {
+              throw new Error(result.message || "Gagal membuat transaksi");
+            }
+          } catch (error) {
+            console.error("Error:", error);
+            showAlert("Terjadi kesalahan: " + error.message, "error");
+            btnPay.disabled = false;
+            btnPay.textContent = "Bayar Sekarang";
+          }
+        });
+
+      function showSuccessPage() {
+        document.getElementById("paymentForm").classList.add("hidden");
+        document.getElementById("successCard").classList.remove("hidden");
+
+        // Update invoice preview
+        document.getElementById("orderId").textContent = paymentData.orderId;
+        document.getElementById("invoiceDate").textContent = paymentData.date;
+        document.getElementById("invoiceTime").textContent = paymentData.time;
+        document.getElementById("invoicePaymentMethod").textContent =
+          paymentData.paymentMethod || "-";
+        document.getElementById("invoiceName").textContent = paymentData.name;
+        document.getElementById("invoiceEmail").textContent = paymentData.email;
+        document.getElementById("invoicePhone").textContent = paymentData.phone;
+        document.getElementById("invoicePerihal").textContent =
+          paymentData.perihal;
+
+        // Show breakdown
+        document.getElementById("invoiceSubtotal").textContent = formatRupiah(
+          paymentData.subtotal
+        );
+        document.getElementById(
+          "invoiceAdminFeeLabel"
+        ).textContent = `Biaya Admin (${paymentData.feeDescription})`;
+        document.getElementById("invoiceAdminFee").textContent = formatRupiah(
+          paymentData.adminFee
+        );
+        document.getElementById("invoiceAmount").textContent = formatRupiah(
+          paymentData.totalAmount
+        );
+      }
+
+      // Download PDF Invoice
+      function downloadPDF() {
+        try {
+          console.log("📥 Downloading invoice from server...");
+
+          // Build URL with payment data as query parameters
+          const params = new URLSearchParams({
+            orderId: paymentData.orderId,
+            subtotal: paymentData.subtotal,
+            adminFee: paymentData.adminFee,
+            totalAmount: paymentData.totalAmount,
+            name: paymentData.name,
+            email: paymentData.email,
+            phone: paymentData.phone,
+            perihal: paymentData.perihal,
+            paymentMethod: paymentData.paymentMethod || "-",
+            feeDescription: paymentData.feeDescription || "5%",
+            date: paymentData.date,
+            time: paymentData.time,
+          });
+
+          // Create download URL
+          const downloadUrl = `/api/download-invoice/${
+            paymentData.orderId
+          }?${params.toString()}`;
+
+          console.log("📥 Opening download:", downloadUrl);
+
+          // Open download in new window (will trigger browser download)
+          window.open(downloadUrl, "_blank");
+
+          console.log("✅ Download started");
+        } catch (error) {
+          console.error("❌ Error downloading invoice:", error);
+          showAlert("Gagal mendownload invoice. Silakan coba lagi.", "error");
+        }
+      }
+
+      // Reset form
+      function resetForm() {
+        document.getElementById("successCard").classList.add("hidden");
+        document.getElementById("paymentForm").classList.remove("hidden");
+        document.getElementById("formPayment").reset();
+        document.getElementById("btnPay").disabled = false;
+        document.getElementById("btnPay").textContent = "Bayar Sekarang";
+        document.getElementById("priceBreakdown").style.display = "none";
+        paymentData = {};
+      }
+
+      // Format input amount with thousand separator and update breakdown
+      document.getElementById("amount").addEventListener("input", function (e) {
+        // Remove all non-digit characters
+        let value = e.target.value.replace(/\D/g, "");
+
+        // Format with thousand separator
+        if (value) {
+          value = parseInt(value).toLocaleString("id-ID");
+        }
+
+        e.target.value = value;
+
+        // Update price breakdown
+        updatePriceBreakdown();
+      });
+
+      // Update breakdown when payment method changes
+      document
+        .getElementById("paymentMethod")
+        .addEventListener("change", function () {
+          updatePriceBreakdown();
+        });
+
+      // Get clean number from formatted input
+      function getCleanAmount() {
+        const amountInput = document.getElementById("amount").value;
+        return parseInt(amountInput.replace(/\./g, "")) || 0;
+      }
+    </script>
+  </body>
+</html>

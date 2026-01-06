@@ -1,0 +1,512 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #3155e7;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.container {
+  max-width: 500px;
+  width: 100%;
+}
+
+.card {
+  background: white;
+  border-radius: 20px;
+  box-shadow: 1px 1px 20px rgba(0, 0, 0, 0.521);
+  overflow: hidden;
+  animation: slideUp 0.5s ease;
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.card-header {
+  background: #3155e7;
+  padding: 30px;
+  text-align: center;
+  color: white;
+}
+
+.card-header h1 {
+  font-size: 28px;
+}
+
+.card-header p {
+  opacity: 0.9;
+  font-size: 14px;
+}
+
+.card-body {
+  padding: 30px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group small {
+  margin-top: 8px;
+  color: #777;
+  line-height: 1.5;
+  font-size: 12px;
+}
+
+.form-group small strong {
+  color: #3155e7; /* Memberi warna biru pada tanda bintang */
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  color: #333;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 15px;
+  transition: all 0.3s;
+  text-align: left;
+  vertical-align: middle;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background-color: white;
+  cursor: text;
+}
+
+select {
+  width: 100%;
+  padding: 12px 15px;
+  border: 2px solid #e0e0e0;
+  border-radius: 10px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #333;
+  background-color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  appearance: none; /* Menghilangkan arrow bawaan browser */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%233155e7' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'%3E%3C/path%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 15px center;
+  background-size: 14px;
+}
+
+select option {
+  padding: 12px;
+  font-weight: normal;
+  color: #333;
+  background: white;
+}
+
+select optgroup {
+  font-weight: 700;
+  color: #000;
+  background: #f8f9fa;
+  padding: 10px;
+  font-style: normal;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+input::placeholder,
+textarea::placeholder,
+select::placeholder {
+  color: #999;
+  opacity: 1;
+}
+
+.price-input {
+  font-size: 20px;
+  font-weight: bold;
+  color: #3155e7;
+  text-align: left;
+}
+
+.input-wrapper input {
+  padding-left: 45px;
+  line-height: normal;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #3155e7;
+  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+input:not(:placeholder-shown),
+textarea:not(:placeholder-shown) {
+  border-color: #3155e7;
+}
+
+select:focus,
+select:valid {
+  border-color: #3155e7;
+}
+
+select:focus {
+  outline: none;
+  border-color: #3155e7;
+  box-shadow: 0 0 0 4px rgba(49, 85, 231, 0.1);
+}
+
+/* Small text helper */
+small {
+  display: block;
+  margin-top: 5px;
+  font-size: 12px;
+  color: #666;
+  line-height: 1.4;
+}
+
+/* Price Breakdown Styles */
+.price-breakdown {
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 15px;
+  border: 2px solid #e0e0e0;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+  font-size: 14px;
+  color: #666;
+}
+
+.breakdown-row span:last-child {
+  font-weight: 600;
+  color: #333;
+}
+
+.breakdown-total {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 15px;
+  margin-top: 10px;
+  background: #3155e7;
+  border-radius: 8px;
+  color: white;
+  font-weight: bold;
+}
+
+.breakdown-total span:last-child {
+  font-size: 18px;
+}
+
+.btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin-top: 10px;
+}
+
+.btn-primary {
+  background: #3155e7;
+  color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.success-card {
+  text-align: center;
+  padding: 40px 30px;
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  background: #32c671;
+  border-radius: 50%;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: scaleIn 0.5s ease;
+}
+
+@keyframes scaleIn {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+.success-icon svg {
+  stroke: white;
+  stroke-width: 3;
+  fill: none;
+}
+
+.success-card h2 {
+  color: #32c671;
+  margin-bottom: 10px;
+  font-size: 24px;
+}
+
+.success-card p {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.invoice-preview {
+  color: #000;
+  background: #f8f9fa;
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+  text-align: left;
+}
+
+.invoice-section {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+.invoice-section:last-of-type {
+  border-bottom: none;
+  margin-bottom: 0;
+}
+
+.invoice-section-title {
+  font-weight: bold;
+  color: #3155e7;
+  margin-bottom: 10px;
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.invoice-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 0;
+}
+
+.invoice-row span:first-child {
+  color: #666;
+  font-size: 14px;
+}
+
+.invoice-row span:last-child {
+  color: #333;
+  font-weight: 500;
+  font-size: 14px;
+  text-align: right;
+  max-width: 60%;
+  word-wrap: break-word;
+}
+
+.invoice-total {
+  background: #3155e7;
+  color: white !important;
+  padding: 15px;
+  border-radius: 8px;
+  margin-top: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.invoice-total span {
+  color: white !important;
+  font-weight: bold;
+}
+
+.invoice-total span:last-child {
+  font-size: 20px;
+}
+
+.btn-group {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-secondary {
+  background: #6c757d;
+  color: white;
+  flex: 1;
+}
+
+.btn-secondary:hover {
+  background: #5a6268;
+  transform: translateY(-2px);
+}
+
+.loading {
+  display: none;
+  text-align: center;
+  padding: 20px;
+}
+
+.spinner {
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid #3155e7;
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+  animation: spin 1s linear infinite;
+  margin: 0 auto 10px;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.hidden {
+  display: none;
+}
+
+.currency-symbol {
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #3155e7;
+  font-weight: bold;
+  font-size: 20px;
+  pointer-events: none;
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrapper input {
+  padding-left: 45px;
+}
+
+.alert {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  font-size: 14px;
+}
+
+.alert-error {
+  background: #fee;
+  color: #c33;
+  border: 1px solid #fcc;
+}
+
+.alert-info {
+  background: #e7f3ff;
+  color: #0066cc;
+  border: 1px solid #b3d9ff;
+}
+
+.alert-success {
+  background: #e8f5e9;
+  color: #2e7d32;
+  border: 1px solid #a5d6a7;
+}
+
+/* Payment method info badge */
+.payment-method-badge {
+  display: inline-block;
+  background: #e7f3ff;
+  padding: 4px 10px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+/* Responsive Design */
+@media (max-width: 480px) {
+  .card-header h1 {
+    font-size: 24px;
+  }
+  
+  .card-body {
+    padding: 20px;
+  }
+  
+  .price-input {
+    font-size: 18px;
+  }
+  
+  .breakdown-total span:last-child {
+    font-size: 16px;
+  }
+
+  select {
+    font-size: 14px;
+  }
+
+  .btn-group {
+    flex-direction: column;
+  }
+
+  .btn-secondary {
+    width: 100%;
+  }
+}
